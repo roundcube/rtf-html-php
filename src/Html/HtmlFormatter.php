@@ -609,7 +609,8 @@ class HtmlFormatter
             }
         }
 
-        return $this->rtfEncoding;
+        // ANSI is the default when the document does not set a character set
+        return $this->rtfEncoding ?: 'CP1252';
     }
 
     /**
