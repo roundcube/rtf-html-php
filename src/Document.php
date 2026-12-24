@@ -270,7 +270,16 @@ class Document
             $this->getChar();
             $parameter = $this->char;
             $this->getChar();
-            $parameter = hexdec($parameter . $this->char);
+            $parameter .= $this->char;
+
+            if (strspn($parameter, '0123456789abcdefABCDEF') != 2) {
+                // Not a hex-code. Ignore the symbol, but not the characters
+                // after it, they may be text or the end of the group.
+                $this->pos -= 2;
+                return;
+            }
+
+            $parameter = hexdec($parameter);
         }
 
         // Add new control symbol as a child to the current group:

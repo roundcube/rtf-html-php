@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Fix PHP warnings on invalid hex-code (`\'hh`) symbols, ignore such symbols
+- Fix PHP deprecation warning on hex-code symbols in documents without a character set, use CP1252
+
 ## 2.2
 
 - Fix "Creation of dynamic property" warnings
