@@ -49,4 +49,61 @@ class ImagesTest extends TestCase
             $html
         );
     }
+
+    /**
+     * Test whitespace between the digits of a picture
+     */
+    public function testWhitespaceInHexData()
+    {
+        $expected = '<img src="data:image/png;base64,' . base64_encode("\x89PNG\r\n\x1A\n") . '" />';
+
+        foreach (array('89504e470d0a1a0a', '89504E47 0D0A1A0A', "89504e47\t0d0a1a0a", "89504e47 \r\n0d0a1a0a") as $data) {
+            $this->assertStringContains($expected, $this->formatPicture($data));
+        }
+    }
+
+    /**
+     * Test that pictures with invalid data are ignored, with no PHP warnings
+     */
+    public function testInvalidHexData()
+    {
+        foreach (array('zzzz', '89504e47zz', '89504e4-', ' ') as $data) {
+            $html = $this->formatPicture($data);
+
+            $this->assertStringContains('before', $html);
+            $this->assertStringContains('after', $html);
+            $this->assertTrue(strpos($html, '<img') === false, $html);
+        }
+    }
+
+    /**
+     * Convert a document with a picture, turning PHP warnings into exceptions
+     */
+    private function formatPicture($data)
+    {
+        set_error_handler(function ($errno, $errstr) {
+            throw new \ErrorException($errstr, 0, $errno);
+        });
+
+        try {
+            $document = new Document('{\rtf1 before{\pict\pngblip ' . $data . '}after}');
+            $formatter = new HtmlFormatter('UTF-8');
+            $html = $formatter->format($document);
+        } catch (\Exception $e) {
+            restore_error_handler();
+            throw $e;
+        }
+
+        restore_error_handler();
+
+        return $html;
+    }
+
+    /**
+     * assertContains() for strings, which PHPUnit versions name differently
+     */
+    private function assertStringContains($needle, $haystack)
+    {
+        $this->assertTrue(strpos($haystack, $needle) !== false, $haystack);
+    }
 }

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Fix PHP warnings on pictures with invalid hexadecimal data, ignore such pictures
+- Fix pictures with spaces or tabs in the hexadecimal data
+
 ## 2.2
 
 - Fix "Creation of dynamic property" warnings

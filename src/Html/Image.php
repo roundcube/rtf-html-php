@@ -58,8 +58,15 @@ class Image
             return '';
         }
 
-        // process hexadecimal data
-        $data = base64_encode(pack('H*', $this->imageData));
+        // process hexadecimal data, whitespace between the digits is allowed
+        $data = preg_replace('/\s+/', '', $this->imageData);
+
+        // pack() would throw a PHP warning for every invalid digit
+        if ($data === '' || strspn($data, '0123456789abcdefABCDEF') !== strlen($data)) {
+            return '';
+        }
+
+        $data = base64_encode(pack('H*', $data));
 
         // <img src="data:image/{FORMAT};base64,{#BDATA}" />
         return "<img src=\"data:image/{$this->format};base64,{$data}\" />";
